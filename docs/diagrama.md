@@ -8,6 +8,13 @@ class Quarto{
     +numero
     +capacidade
     +diaria_base
+    +tipo_quarto
+    +valor_diaria
+    +TAXA_SERVICO$
+    +total_quartos$
+    -__validar_valor(valor)
+    +obter_total_quartos()$
+    +validar_numero(numero)$
     +calcular_diaria(noites)*
     +descrever_comodidades()*
     +descrever_quarto()
@@ -26,18 +33,19 @@ class Standard{
 
 class Familia{
     +adicional_por_pessoa
+    +valor_diaria
 }
 
 class Luxo{
-    +adicional_luxo
+    +_adicional_luxo
 }
 
 class Suite{
-    +sala_estar
+    +_sala_estar
 }
 
 class Cobertura{
-    +taxa_fixa
+    -__taxa_fixa
 }
 
 class CafeDaManha
