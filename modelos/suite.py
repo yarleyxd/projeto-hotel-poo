@@ -4,7 +4,7 @@ from modelos.luxo import Luxo
 class Suite(Luxo):
     def __init__(self, numero, capacidade, diaria_base, adicional_luxo, sala_estar):
         super().__init__(numero, capacidade, diaria_base, adicional_luxo)
-        self.sala_estar = sala_estar
+        self._sala_estar = sala_estar
 
     def calcular_diaria(self, noites):
         return super().calcular_diaria(noites)

@@ -57,7 +57,7 @@ for servico in servicos:
     if isinstance(servico, ServicoExtra):
         print(servico.descricao())
         print("Custo: R$", servico.calcular_custo())
-        print("\n--- Teste da constante e contador ---")
+print("\n--- Teste da constante e contador ---")
 print("Taxa de serviço:", Quarto.TAXA_SERVICO)
 print("Total de quartos criados:", Quarto.obter_total_quartos())
 
