@@ -1,4 +1,5 @@
 from modelos.quarto import Quarto
+from erros import PeriodoInvalidoError
 
 class Standard(Quarto):
     def __init__(self, numero, capacidade, diaria_base, tipo_cama):
@@ -16,6 +17,8 @@ class Standard(Quarto):
         self._tipo_cama = valor.strip()
 
     def calcular_diaria(self, noites):
+        if not isinstance(noites, int) or isinstance(noites, bool) or noites <= 0:
+            raise PeriodoInvalidoError(noites)
         return self.diaria_base * noites
     
     def descrever_comodidades(self):

@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from erros import CapacidadeExcedidaError
 
 
 class Quarto(ABC):
@@ -19,6 +20,13 @@ class Quarto(ABC):
             and not isinstance(valor, bool)
             and valor >= 0
         )
+
+    def validar_ocupacao(self, solicitado):
+        if not isinstance(solicitado, int) or isinstance(solicitado, bool) or solicitado <= 0:
+            raise ValueError("A quantidade de hóspedes deve ser um inteiro positivo.")
+        if solicitado > self.capacidade:
+            raise CapacidadeExcedidaError(self.capacidade, solicitado)
+        return True
 
     @classmethod
     def obter_total_quartos(cls):
