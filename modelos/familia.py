@@ -1,4 +1,5 @@
 from modelos.quarto import Quarto
+from erros import PeriodoInvalidoError
 
 
 class Familia(Quarto):
@@ -21,6 +22,8 @@ class Familia(Quarto):
         return self.diaria_base + self.adicional_por_pessoa * self.capacidade
 
     def calcular_diaria(self, noites):
+        if not isinstance(noites, int) or isinstance(noites, bool) or noites <= 0:
+            raise PeriodoInvalidoError(noites)
         return (
             self.diaria_base * noites
             + self.adicional_por_pessoa * self.capacidade * noites

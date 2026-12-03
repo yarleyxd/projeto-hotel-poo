@@ -1,4 +1,5 @@
 from modelos.quarto import Quarto
+from erros import PeriodoInvalidoError
 
 
 class Luxo(Quarto):
@@ -7,6 +8,8 @@ class Luxo(Quarto):
         self.adicional_luxo = adicional_luxo
 
     def calcular_diaria(self, noites):
+        if not isinstance(noites, int) or isinstance(noites, bool) or noites <= 0:
+            raise PeriodoInvalidoError(noites)
         return (self.diaria_base + self.adicional_luxo) * noites
 
     def descrever_comodidades(self):

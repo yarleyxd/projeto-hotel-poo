@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
 
+from erros import CapacidadeExcedidaError
+
 class Quarto(ABC):
     def __init__(self, numero, capacidade, diaria_base):
         self.numero = numero
@@ -36,6 +38,13 @@ class Quarto(ABC):
             raise ValueError("A diária base deve ser um número maior ou igual a zero.")
         self._diaria_base = valor
     
+    def validar_ocupacao(self, solicitado):
+        """Verifica se a quantidade solicitada cabe no quarto."""
+        if not isinstance(solicitado, int) or isinstance(solicitado, bool) or solicitado <= 0:
+            raise ValueError("A quantidade de hóspedes deve ser um inteiro positivo.")
+        if solicitado > self.capacidade:
+            raise CapacidadeExcedidaError(self.capacidade, solicitado)
+
     @property
     def tipo_quarto(self):
         """Propriedade somente leitura"""
