@@ -54,6 +54,39 @@ class Spa
 
 class Lavanderia
 
+class Exception
+
+class HotelError{
+    <<exception>>
+}
+
+class PeriodoInvalidoError{
+    <<exception>>
+    +noites
+}
+
+class CapacidadeExcedidaError{
+    <<exception>>
+    +capacidade
+    +solicitado
+}
+
+class NumeroQuartoInvalidoError{
+    <<exception>>
+    +numero
+}
+
+class QuartoNaoEncontradoError{
+    <<exception>>
+    +numero
+}
+
+class Main{
+    <<module>>
+    +buscar_quarto(lista_quartos, numero)
+    +simular_estadia(lista_quartos)
+}
+
 Quarto <|-- Standard
 Quarto <|-- Familia
 Quarto <|-- Luxo
@@ -63,3 +96,18 @@ Suite <|-- Cobertura
 ServicoExtra <|.. CafeDaManha
 ServicoExtra <|.. Spa
 ServicoExtra <|.. Lavanderia
+
+Exception <|-- HotelError
+HotelError <|-- PeriodoInvalidoError
+HotelError <|-- CapacidadeExcedidaError
+HotelError <|-- NumeroQuartoInvalidoError
+HotelError <|-- QuartoNaoEncontradoError
+
+Standard ..> PeriodoInvalidoError : raises
+Familia ..> PeriodoInvalidoError : raises
+Luxo ..> PeriodoInvalidoError : raises
+
+Main ..> PeriodoInvalidoError : raises
+Main ..> CapacidadeExcedidaError : raises
+Main ..> NumeroQuartoInvalidoError : raises
+Main ..> QuartoNaoEncontradoError : raises
