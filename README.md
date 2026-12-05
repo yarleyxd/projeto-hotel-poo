@@ -170,5 +170,161 @@ Os quatro testes apresentaram os erros esperados, demonstrando o funcionamento d
 | Integrante | Atividades realizadas |
 |---|---|
 | Yarley Aguiar de Sousa | Encapsulamento das primeiras classes, implementação de propriedades e validações, testes e primeiro commit. |
-| Carlos Ítalo Alves Ferreira| Encapsulamento das classes restantes, implementação da constante, contador, `@classmethod`, `@staticmethod`. |
-| Vinícius Maia Silva | implementação do metodo privado, realização dos testes de proteção, atualização do README,atualização do diagrama UML e integração final do projeto. |
+| Carlos Ítalo Alves Ferreira | Encapsulamento das classes restantes, implementação da constante, contador, `@classmethod`, `@staticmethod`. |
+| Vinícius Maia Silva | Implementação do método privado, realização dos testes de proteção, atualização do README, atualização do diagrama UML e integração final do projeto. |
+
+# Parte 4 – Tratamento de Exceções
+
+## 1. Hierarquia de exceções
+
+Foi criada uma hierarquia de exceções personalizadas para representar erros relacionados às regras de negócio do sistema de hotel.
+
+A classe `HotelError` é a exceção base do projeto e herda de `Exception`. As demais exceções específicas herdam de `HotelError`.
+
+| Exceção | Herda de | Dados que carrega | Regra de domínio |
+|---|---|---|---|
+| `HotelError` | `Exception` | Nenhum | Exceção base para erros do sistema do hotel. |
+| `PeriodoInvalidoError` | `HotelError` | `noites` | A quantidade de noites deve ser um inteiro positivo. |
+| `CapacidadeExcedidaError` | `HotelError` | `capacidade`, `solicitado` | A quantidade de hóspedes não pode exceder a capacidade do quarto. |
+| `NumeroQuartoInvalidoError` | `HotelError` | `numero` | O número do quarto deve ser um inteiro positivo. |
+| `QuartoNaoEncontradoError` | `HotelError` | `numero` | O número informado deve corresponder a um quarto cadastrado. |
+
+As exceções específicas armazenam os dados relacionados ao erro em atributos e utilizam `super().__init__(mensagem)` para definir suas mensagens.
+
+## 2. Pontos onde as exceções são levantadas (`raise`)
+
+As exceções personalizadas são levantadas nos métodos de negócio quando alguma regra do sistema é violada.
+
+| Classe ou função | Método | Exceção | Quando ocorre |
+|---|---|---|---|
+| `Standard` | `calcular_diaria()` | `PeriodoInvalidoError` | Quando a quantidade de noites não é um inteiro positivo. |
+| `Familia` | `calcular_diaria()` | `PeriodoInvalidoError` | Quando a quantidade de noites não é um inteiro positivo. |
+| `Luxo` | `calcular_diaria()` | `PeriodoInvalidoError` | Quando a quantidade de noites não é um inteiro positivo. |
+| `main.py` | `buscar_quarto()` | `NumeroQuartoInvalidoError` | Quando o número informado não é positivo. |
+| `main.py` | `buscar_quarto()` | `QuartoNaoEncontradoError` | Quando não existe quarto com o número informado. |
+| `main.py` | `simular_estadia()` | `PeriodoInvalidoError` | Quando a quantidade de noites é inválida. |
+| `main.py` | `simular_estadia()` | `CapacidadeExcedidaError` | Quando a quantidade de hóspedes ultrapassa a capacidade do quarto. |
+
+Também é utilizado `IndexError` em `simular_servico_extra()` quando a opção escolhida está fora do intervalo de serviços disponíveis.
+
+## 3. Pontos onde as exceções são tratadas (`try/except`)
+
+| Arquivo/função | Operação | Exceções tratadas | O que faz |
+|---|---|---|---|
+| `main.py` — `ler_inteiro()` | Conversão da entrada para inteiro | `ValueError` | Informa que a entrada é inválida e solicita novamente. |
+| `main.py` — `simular_estadia()` | Simulação da estadia | `CapacidadeExcedidaError`, `PeriodoInvalidoError` e `HotelError` | Apresenta a mensagem correspondente ao erro. |
+| `main.py` — `simular_servico_extra()` | Seleção de serviço extra | `IndexError` | Informa quando a opção está fora do intervalo disponível. |
+| `main.py` — `executar_menu()` | Execução das opções do menu | `HotelError` e `Exception` | Captura erros do hotel e outros erros inesperados, mantendo o menu em execução. |
+
+A função `ler_inteiro()` utiliza um laço com `try/except` para repetir a leitura até receber um número inteiro válido.
+
+Na função `simular_estadia()`, as exceções específicas são tratadas antes da exceção base `HotelError`.
+
+As funções `simular_estadia()`, `simular_servico_extra()` e `executar_menu()` utilizam `else` e/ou `finally` para executar ações após o tratamento das exceções, como apresentar o resultado da operação e registrar sua finalização.
+
+## 4. Testes de erro
+
+Foram realizados testes pelo terminal para verificar o funcionamento das exceções personalizadas, das entradas inválidas e da continuidade do menu.
+
+### Teste 1 – Período inválido
+
+**Situação:** informar zero noites durante a simulação de estadia.
+
+**Esperado:** capturar `PeriodoInvalidoError`.
+
+**Resultado no terminal:**
+
+```text
+[Erro de período] A quantidade de noites deve ser um inteiro positivo. Valor recebido: 0.
+[Log da operação] Simulação de estadia finalizada (interrompida com erro).
+```
+
+### Teste 2 – Capacidade excedida
+
+**Situação:** informar três hóspedes para um quarto com capacidade para duas pessoas.
+
+**Esperado:** capturar `CapacidadeExcedidaError`.
+
+**Resultado no terminal:**
+
+```text
+[Erro de capacidade] Capacidade do quarto excedida: Limite de 2 pessoa(s), mas foram solicitadas 3.
+[Log da operação] Simulação de estadia finalizada (interrompida com erro).
+```
+
+### Teste 3 – Entrada não numérica
+
+**Situação:** digitar `abc` quando o menu solicita um número inteiro.
+
+**Esperado:** capturar `ValueError` e solicitar novamente a entrada.
+
+**Resultado no terminal:**
+
+```text
+[Entrada inválida] invalid literal for int() with base 10: 'abc' Tente novamente.
+```
+
+### Teste 4 – Número de quarto inválido
+
+**Situação:** informar `-1` como número do quarto.
+
+**Esperado:** levantar `NumeroQuartoInvalidoError` e capturá-la por meio de `HotelError`.
+
+**Resultado no terminal:**
+
+```text
+[Exceção capturada via HotelError] Número de quarto inválido: -1. Informe um número positivo.
+```
+
+### Teste 5 – Quarto não encontrado
+
+**Situação:** informar o número `999`, que não corresponde a nenhum quarto cadastrado.
+
+**Esperado:** levantar `QuartoNaoEncontradoError` e capturá-la por meio de `HotelError`.
+
+**Resultado no terminal:**
+
+```text
+[Exceção capturada via HotelError] Quarto nº 999 não encontrado no cadastro do hotel.
+```
+
+### Teste 6 – Fluxo sem erros
+
+**Situação:** realizar uma simulação com o quarto 102, um hóspede e duas noites.
+
+**Esperado:** executar o bloco `else` e finalizar a operação pelo `finally`.
+
+**Resultado no terminal:**
+
+```text
+--- Simulação de Estadia Confirmada ---
+Quarto: Quarto 102 (R$ 180.00) - Standard, cama casal
+Hóspedes: 1/2
+Noites: 2
+Valor total estimado: R$ 360.00
+[Log da operação] Simulação de estadia finalizada (sucesso).
+```
+
+Os testes demonstraram que as exceções são identificadas e tratadas corretamente e que o menu continua funcionando após as situações de erro.
+
+## 5. Diagrama UML atualizado
+
+O diagrama atualizado, incluindo a hierarquia de exceções, seus atributos e as dependências `raises`, está no arquivo `diagrama.md`.
+
+## 6. Como executar
+
+Execute o arquivo principal na pasta do projeto:
+
+```bash
+python main.py
+```
+
+O programa apresenta os testes das classes e, em seguida, disponibiliza o menu interativo do hotel.
+
+## 7. Divisão das tarefas
+
+| Integrante | Atividades realizadas |
+|---|---|
+| Yarley Aguiar de Sousa | Criação da exceção base `HotelError`, criação das exceções específicas com atributos adicionais e implementação dos pontos de `raise` nas regras de negócio. |
+| Carlos Ítalo Alves Ferreira | Implementação dos tratamentos `try/except`, função `ler_inteiro()`, captura de exceções próprias e implementação do menu interativo. |
+| Vinícius Maia Silva | Atualização do diagrama UML, documentação da Parte 4 no README e realização e registro dos testes de erro no terminal. |
