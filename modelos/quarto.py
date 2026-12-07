@@ -1,55 +1,24 @@
 from abc import ABC, abstractmethod
-from erros import CapacidadeExcedidaError, NumeroQuartoInvalidoError, PeriodoInvalidoError
+from erros import (CapacidadeExcedidaError,NumeroQuartoInvalidoError,PeriodoInvalidoError)
 
 
 class Quarto(ABC):
-    TAXA_SERVICO = 0.10  # constante de classe
-    total_quartos = 0    # contador de objetos
+    """Classe abstrata representa os dados e regras comuns dos quartos"""
 
-    def __init__(self, numero, capacidade, diaria_base):
+    total_quartos = 0
+
+    def __init__(self, numero, capacidade, diaria_base, status="livre"):
         self.numero = numero
         self.capacidade = capacidade
         self.diaria_base = diaria_base
-
+        self.status = status
         Quarto.total_quartos += 1
 
-    # método privado
     def __validar_valor(self, valor):
         return (
             isinstance(valor, (int, float))
             and not isinstance(valor, bool)
-            and valor >= 0
-        )
-
-    def validar_ocupacao(self, solicitado):
-        if not isinstance(solicitado, int) or isinstance(solicitado, bool) or solicitado <= 0:
-            raise ValueError("A quantidade de hóspedes deve ser um inteiro positivo.")
-        if solicitado > self.capacidade:
-            raise CapacidadeExcedidaError(self.capacidade, solicitado)
-        return True
-
-    @staticmethod
-    def validar_noites(noites):
-        if not isinstance(noites, int) or isinstance(noites, bool) or noites <= 0:
-            raise PeriodoInvalidoError(noites)
-        return True
-
-    @classmethod
-    def validar_numero_quarto(cls, numero):
-        if not cls.validar_numero(numero):
-            raise NumeroQuartoInvalidoError(numero)
-        return True
-
-    @classmethod
-    def obter_total_quartos(cls):
-        return cls.total_quartos
-
-    @staticmethod
-    def validar_numero(numero):
-        return (
-            isinstance(numero, int)
-            and not isinstance(numero, bool)
-            and numero > 0
+            and valor > 0
         )
 
     @property
@@ -59,7 +28,7 @@ class Quarto(ABC):
     @numero.setter
     def numero(self, valor):
         if not isinstance(valor, int) or isinstance(valor, bool) or valor <= 0:
-            raise ValueError("O número do quarto deve ser um inteiro positivo.")
+            raise NumeroQuartoInvalidoError(valor)
         self._numero = valor
 
     @property
@@ -79,10 +48,26 @@ class Quarto(ABC):
     @diaria_base.setter
     def diaria_base(self, valor):
         if not self.__validar_valor(valor):
+            raise ValueError("A diária base deve ser um número maior que zero.")
+        self._diaria_base = float(valor)
+
+    @property
+    def status(self):
+        return self._status
+
+    @status.setter
+    def status(self, valor):
+        status_validos = {"livre", "ocupado", "manutenção"}
+        if not isinstance(valor, str) or valor not in status_validos:
             raise ValueError(
-                "A diária base deve ser um número maior ou igual a zero."
+                "O status deve ser 'livre', 'ocupado' ou 'manutenção'."
             )
-        self._diaria_base = valor
+        self._status = valor
+
+    @property
+    def ocupado(self):
+        """Indica se o quarto está ocupado; propriedade somente leitura."""
+        return self.status == "ocupado"
 
     @property
     def tipo_quarto(self):
@@ -91,6 +76,33 @@ class Quarto(ABC):
     @property
     def valor_diaria(self):
         return self.calcular_diaria(1)
+
+    def validar_ocupacao(self, solicitado):
+        if not isinstance(solicitado, int) or isinstance(solicitado, bool) or solicitado <= 0:
+            raise ValueError("A quantidade de hóspedes deve ser um inteiro positivo.")
+        if solicitado > self.capacidade:
+            raise CapacidadeExcedidaError(self.capacidade, solicitado)
+        return True
+
+    @staticmethod
+    def validar_noites(noites):
+        if not isinstance(noites, int) or isinstance(noites, bool) or noites <= 0:
+            raise PeriodoInvalidoError(noites)
+        return True
+
+    @staticmethod
+    def validar_numero(numero):
+        return isinstance(numero, int) and not isinstance(numero, bool) and numero > 0
+
+    @classmethod
+    def validar_numero_quarto(cls, numero):
+        if not cls.validar_numero(numero):
+            raise NumeroQuartoInvalidoError(numero)
+        return True
+
+    @classmethod
+    def obter_total_quartos(cls):
+        return cls.total_quartos
 
     @abstractmethod
     def calcular_diaria(self, noites):
@@ -102,10 +114,10 @@ class Quarto(ABC):
 
     def descrever_quarto(self):
         return (
-            f"Quarto {self.numero} |"
-            f"Capacidade: {self.capacidade} pessoas |"
-            f"Diária base: R$ {self.diaria_base:.2f}"
+            f"Quarto {self.numero} | Tipo: {self.tipo_quarto} | "
+            f"Capacidade: {self.capacidade} pessoa(s) | "
+            f"Diária base: R$ {self.diaria_base:.2f} | Status: {self.status}"
         )
 
     def __str__(self):
-        return f"Quarto {self.numero} (R$ {self.diaria_base:.2f})"
+        return f"Quarto {self.numero} - {self.tipo_quarto} (R$ {self.diaria_base:.2f})"
