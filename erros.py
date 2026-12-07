@@ -40,3 +40,22 @@ class QuartoNaoEncontradoError(HotelError):
     def __init__(self, numero):
         self.numero = numero
         super().__init__(f"Quarto nº {numero} não encontrado no cadastro do hotel.")
+
+class QuartoOcupadoError(HotelError):
+    """ Indica que o quarto está ocupado."""
+    def __init__(self, numero):
+        self.numero = numero
+        super().__init__(f"O quarto nº {numero} não está livre.")
+
+class DatasInvalidasError(HotelError):
+    """ Indica que as datas estão incorretas"""
+    def __init__(self, entrada, saida):
+        self.entrada = entrada
+        self.saida = saida
+        super().__init__("As datas são inválidas: a saída deve ser maior que a entrada.")
+
+class ReservaNaoEncontrada(HotelError):
+    """ Indica que não existe reserva"""
+    def __init__(self, identificador):
+        self.identificador = identificador
+        super().__init__(f"Reserva {identificador!r} não encontrada.")
