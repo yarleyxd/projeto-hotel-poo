@@ -1,215 +1,192 @@
+from datetime import date
+
 from erros import (
-    CapacidadeExcedidaError,
     HotelError,
-    NumeroQuartoInvalidoError,
-    PeriodoInvalidoError,
-    QuartoNaoEncontradoError,
+    CapacidadeExcedidaError,
+    QuartoOcupadoError,
+    DatasInvalidasError,
+    ReservaNaoEncontradaError,
 )
-from modelos.cafe_da_manha import CafeDaManha
 from modelos.cobertura import Cobertura
 from modelos.familia import Familia
-from modelos.lavanderia import Lavanderia
-from modelos.quarto import Quarto
-from modelos.servico_extra import ServicoExtra
-from modelos.spa import Spa
+from modelos.hotel import Hotel
+from modelos.hospede import Hospede
+from modelos.luxo import Luxo
 from modelos.standard import Standard
-
-# =====================================================================
-# TESTES ORIGINAIS DO PROJETO (ABSTRAÇÃO, HERANÇA, POLIMORFISMO, ETC.)
-# =====================================================================
-
-# Teste da classe Quarto (abstrata)
-try:
-    quarto = Quarto(101, 2, 150)
-except TypeError as erro:
-    print("Erro esperado ao instanciar Quarto:")
-    print(erro)
-
-# Teste da classe Standard
-standard = Standard(102, 2, 180, "casal")
-
-print("--- Quarto Standard ---")
-print("Número:", standard.numero)
-print("Capacidade:", standard.capacidade)
-print("Diária:", standard.diaria_base)
-
-print("Valor de 3 noites:", standard.calcular_diaria(3))
-print(standard.descrever_comodidades())
-
-# Teste das classes folha
-quartos = [
-    standard,
-    Familia(103, 4, 250, 30),
-    Cobertura(104, 5, 600, 150, True, 200),
-]
-
-print("--- Testando quartos ---")
-for quarto in quartos:
-    print(quarto)
-    print("Valor de 3 noites:", quarto.calcular_diaria(3))
-    print(quarto.descrever_comodidades())
-    print("Descrição:", quarto.descrever_quarto())
-
-# Teste de isinstance()
-print("--- Teste de herança ---")
-for quarto in quartos:
-    print(f"{quarto} é instância de Quarto:", isinstance(quarto, Quarto))
-
-# Teste de serviços extras
-print("\n--- Teste dos serviços extras ---")
-
-servicos = [
-    CafeDaManha(),
-    Spa(),
-    Lavanderia(),
-]
-
-for servico in servicos:
-    if isinstance(servico, ServicoExtra):
-        print(servico.descricao())
-        print("Custo: R$", servico.calcular_custo())
-
-print("\n--- Teste da constante e contador ---")
-print("Taxa de serviço:", Quarto.TAXA_SERVICO)
-print("Total de quartos criados:", Quarto.obter_total_quartos())
-
-print("\n--- Teste do staticmethod ---")
-print("Número 101 válido?", Quarto.validar_numero(101))
-print("Número -5 válido?", Quarto.validar_numero(-5))
-
-
-# =====================================================================
-# PARTE DE CARLOS ÍTALO — TRATAMENTO DE EXCEÇÕES E MENU INTERATIVO
-# =====================================================================
+from modelos.suite import Suite
 
 
 def ler_inteiro(mensagem, minimo=None):
-    """Lê um número inteiro do usuário repetindo até receber um valor válido."""
     while True:
-        entrada = input(mensagem).strip()
         try:
-            valor = int(entrada)
+            valor = int(input(mensagem).strip())
             if minimo is not None and valor < minimo:
-                raise ValueError(f"O valor deve ser maior ou igual a {minimo}.")
-        except ValueError as erro:
-            print(f"[Entrada inválida] {erro} Tente novamente.")
-        else:
+                print(f"Informe um número maior ou igual a {minimo}.")
+                continue
             return valor
+        except ValueError:
+            print("Entrada inválida. Digite um número inteiro.")
 
 
-def buscar_quarto(lista_quartos, numero):
-    """Localiza um quarto pelo número ou lança exceção própria."""
-    if not Quarto.validar_numero(numero):
-        raise NumeroQuartoInvalidoError(numero)
-
-    for item in lista_quartos:
-        if item.numero == numero:
-            return item
-
-    raise QuartoNaoEncontradoError(numero)
-
-
-def simular_estadia(lista_quartos):
-    """Simula o cálculo de estadia validando entrada, capacidade e período."""
-    numero_quarto = ler_inteiro("Digite o número do quarto: ", minimo=1)
-    hospedes = ler_inteiro("Digite a quantidade de hóspedes: ", minimo=1)
-    noites = ler_inteiro("Digite a quantidade de noites: ")
-
-    operacao_concluida = False
-
-    try:
-        quarto_selecionado = buscar_quarto(lista_quartos, numero_quarto)
-
-        if not isinstance(noites, int) or isinstance(noites, bool) or noites <= 0:
-            raise PeriodoInvalidoError(noites)
-
-        if hospedes > quarto_selecionado.capacidade:
-            raise CapacidadeExcedidaError(quarto_selecionado.capacidade, hospedes)
-
-        valor_estadia = quarto_selecionado.calcular_diaria(noites)
-    except CapacidadeExcedidaError as erro:
-        print(f"[Erro de capacidade] {erro}")
-    except PeriodoInvalidoError as erro:
-        print(f"[Erro de período] {erro}")
-    except HotelError as erro:
-        print(f"[Erro no hotel] {erro}")
-    else:
-        operacao_concluida = True
-        print("\n--- Simulação de Estadia Confirmada ---")
-        print(f"Quarto: {quarto_selecionado}")
-        print(f"Hóspedes: {hospedes}/{quarto_selecionado.capacidade}")
-        print(f"Noites: {noites}")
-        print(f"Valor total estimado: R$ {valor_estadia:.2f}")
-    finally:
-        status = "sucesso" if operacao_concluida else "interrompida com erro"
-        print(f"[Log da operação] Simulação de estadia finalizada ({status}).")
-
-
-def simular_servico_extra(lista_servicos):
-    """Permite escolher um serviço extra com tratamento de erro de índice/entrada."""
-    print("\n--- Serviços Extras Disponíveis ---")
-    for indice, servico in enumerate(lista_servicos, start=1):
-        print(f"{indice}. {servico.descricao()} - R$ {servico.calcular_custo():.2f}")
-
-    escolha = ler_inteiro("Escolha o número do serviço extra: ")
-    selecionado = None
-
-    try:
-        if escolha < 1 or escolha > len(lista_servicos):
-            raise IndexError("Opção de serviço extra fora do intervalo disponível.")
-        selecionado = lista_servicos[escolha - 1]
-    except IndexError as erro:
-        print(f"[Erro de seleção] {erro}")
-    else:
-        print(f"Serviço selecionado: {selecionado.descricao()} | Valor: R$ {selecionado.calcular_custo():.2f}")
-    finally:
-        if selecionado is not None:
-            print("[Resumo] Consulta de serviço extra concluída.")
-        else:
-            print("[Resumo] Nenhuma cobrança de serviço extra foi aplicada.")
-
-
-def listar_quartos(lista_quartos):
-    """Lista os quartos cadastrados usando polimorfismo."""
-    print("\n--- Quartos Cadastrados ---")
-    for item in lista_quartos:
-        print(f"- {item} | {item.descrever_quarto()}")
-
-
-def executar_menu(lista_quartos, lista_servicos):
-    """Executa o menu principal mantendo-o ativo mesmo após erros."""
+def ler_data(mensagem):
     while True:
-        print("\n=== MENU DO HOTEL ===")
-        print("1. Listar quartos")
-        print("2. Simular estadia (validar capacidade e noites)")
-        print("3. Consultar serviço extra")
-        print("4. Testar exceção base HotelError (quarto inválido/inexistente)")
+        texto = input(mensagem).strip()
+        try:
+            return date.fromisoformat(texto)
+        except ValueError:
+            print("Data inválida. Use o formato AAAA-MM-DD.")
+
+
+def cadastrar_quarto(hotel):
+    print("\nTipos: 1-Standard | 2-Família | 3-Luxo | 4-Suíte | 5-Cobertura")
+    tipo = ler_inteiro("Tipo do quarto: ", 1)
+    numero = ler_inteiro("Número: ", 1)
+    capacidade = ler_inteiro("Capacidade: ", 1)
+    diaria = float(input("Diária base (R$): ").replace(",", "."))
+    if tipo == 1:
+        quarto = Standard(numero, capacidade, diaria, input("Tipo de cama: "))
+    elif tipo == 2:
+        adicional = float(input("Adicional por pessoa/noite (R$): ").replace(",", "."))
+        quarto = Familia(numero, capacidade, diaria, adicional)
+    elif tipo == 3:
+        percentual = float(input("Acréscimo percentual de luxo: ").replace(",", "."))
+        quarto = Luxo(numero, capacidade, diaria, percentual)
+    elif tipo == 4:
+        percentual = float(input("Acréscimo percentual de luxo: ").replace(",", "."))
+        sala = input("Possui sala de estar? (s/n): ").strip().lower() == "s"
+        quarto = Suite(numero, capacidade, diaria, percentual, sala)
+    elif tipo == 5:
+        percentual = float(input("Acréscimo percentual de luxo: ").replace(",", "."))
+        sala = input("Possui sala de estar? (s/n): ").strip().lower() == "s"
+        taxa = float(input("Taxa fixa da cobertura (R$): ").replace(",", "."))
+        quarto = Cobertura(numero, capacidade, diaria, percentual, sala, taxa)
+    else:
+        print("Tipo de quarto inexistente.")
+        return
+    hotel.cadastrar_quarto(quarto)
+    print(f"Quarto {numero} cadastrado com sucesso.")
+
+
+def cadastrar_hospede(hotel):
+    nome = input("Nome: ").strip()
+    documento = input("Documento (CPF ou identificação): ").strip()
+    telefone = input("Telefone: ").strip()
+    hotel.cadastrar_hospede(Hospede(nome, documento, telefone))
+    print("Hóspede cadastrado com sucesso.")
+
+
+def listar_quartos_livres(hotel):
+    quartos = hotel.listar_quartos_livres()
+    if not quartos:
+        print("Não há quartos livres cadastrados.")
+        return
+    print("\n--- QUARTOS LIVRES ---")
+    for quarto in quartos:
+        print(f"{quarto.descrever_quarto()} | {quarto.descrever_comodidades()}")
+
+
+def reservar_quarto(hotel):
+    documento = input("Documento do hóspede: ").strip()
+    numero = ler_inteiro("Número do quarto: ", 1)
+    entrada = ler_data("Data de entrada (AAAA-MM-DD): ")
+    saida = ler_data("Data de saída (AAAA-MM-DD): ")
+    quantidade = ler_inteiro("Quantidade de hóspedes: ", 1)
+    reserva = hotel.reservar(documento, numero, entrada, saida, quantidade)
+    print(f"Reserva realizada: {reserva}")
+    print(f"Estimativa das diárias: R$ {reserva.calcular_subtotal():.2f}")
+
+
+def adicionar_servico(hotel):
+    identificador = ler_inteiro("Número da reserva ativa: ", 1)
+    print("Serviços: cafe_da_manha, spa, lavanderia")
+    codigo = input("Código do serviço: ").strip().lower()
+    reserva = hotel.adicionar_servico_extra(identificador, codigo)
+    servico = hotel.catalogo_servicos[codigo]
+    print(f"{servico.descricao()} Serviço adicionado à reserva {reserva.identificador}.")
+
+
+def checkout(hotel):
+    identificador = ler_inteiro("Número da reserva: ", 1)
+    conta = hotel.fazer_checkout(identificador)
+    print("\n========== CONTA FINAL ==========")
+    print(conta["reserva"])
+    print(f"Diárias:       R$ {conta['diarias']:.2f}")
+    print(f"Serviços:      R$ {conta['servicos']:.2f}")
+    print(f"Subtotal:      R$ {conta['subtotal']:.2f}")
+    print(f"Taxa serviço:  R$ {conta['taxa_servico']:.2f}")
+    print(f"TOTAL:         R$ {conta['total']:.2f}")
+    print("Checkout concluído. Quarto liberado.")
+
+
+def cancelar_reserva(hotel):
+    identificador = ler_inteiro("Número da reserva: ", 1)
+    reserva = hotel.cancelar_reserva(identificador)
+    print(f"Reserva {reserva.identificador} cancelada. Quarto liberado.")
+
+
+def relatorio_ocupacao(hotel):
+    relatorio = hotel.relatorio_ocupacao()
+    print("\n======= RELATÓRIO DE OCUPAÇÃO =======")
+    print(f"Total de quartos: {relatorio['total']}")
+    print(f"Ocupados:         {relatorio['ocupados']}")
+    print(f"Livres:           {relatorio['livres']}")
+    print(f"Em manutenção:    {relatorio['manutencao']}")
+    print(f"Taxa de ocupação: {relatorio['taxa_ocupacao']:.1f}%")
+
+
+def executar_menu():
+    hotel = Hotel()
+    while True:
+        print("\n========== SISTEMA DE HOTEL ==========")
+        print("1. Cadastrar quarto")
+        print("2. Cadastrar hóspede")
+        print("3. Listar quartos livres")
+        print("4. Realizar reserva")
+        print("5. Adicionar serviço extra")
+        print("6. Fazer check-out e emitir conta")
+        print("7. Cancelar reserva")
+        print("8. Relatório de ocupação")
         print("0. Sair")
+        opcao = ler_inteiro("Escolha uma opção: ")
 
         try:
-            opcao = ler_inteiro("Escolha uma opção: ")
-
             if opcao == 1:
-                listar_quartos(lista_quartos)
+                cadastrar_quarto(hotel)
             elif opcao == 2:
-                simular_estadia(lista_quartos)
+                cadastrar_hospede(hotel)
             elif opcao == 3:
-                simular_servico_extra(lista_servicos)
+                listar_quartos_livres(hotel)
             elif opcao == 4:
-                numero_teste = ler_inteiro("Informe um número de quarto para testar (ex.: 999 ou -1): ")
-                buscar_quarto(lista_quartos, numero_teste)
+                reservar_quarto(hotel)
+            elif opcao == 5:
+                adicionar_servico(hotel)
+            elif opcao == 6:
+                checkout(hotel)
+            elif opcao == 7:
+                cancelar_reserva(hotel)
+            elif opcao == 8:
+                relatorio_ocupacao(hotel)
             elif opcao == 0:
-                print("Encerrando o sistema do hotel. Até logo!")
+                hotel.salvar_dados()
+                print("Dados salvos. Sistema encerrado.")
                 break
             else:
-                print("[Aviso] Opção de menu inexistente. Escolha entre 0 e 4.")
+                print("Opção inexistente. Escolha de 0 a 8.")
+        except QuartoOcupadoError as erro:
+            print(f"[Quarto indisponível] {erro}")
+        except CapacidadeExcedidaError as erro:
+            print(f"[Capacidade excedida] {erro}")
+        except DatasInvalidasError as erro:
+            print(f"[Datas inválidas] {erro}")
+        except ReservaNaoEncontradaError as erro:
+            print(f"[Reserva não encontrada] {erro}")
         except HotelError as erro:
-            print(f"[Exceção capturada via HotelError] {erro}")
-        except Exception as erro:
-            print(f"[Erro inesperado] {erro}")
+            print(f"[Erro do hotel] {erro}")
+        except (ValueError, TypeError) as erro:
+            print(f"[Dados inválidos] {erro}")
         finally:
-            print("-" * 45)
+            print("--------------------------------------")
 
 
 if __name__ == "__main__":
-    executar_menu(quartos, servicos)
+    executar_menu()
