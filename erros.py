@@ -54,7 +54,7 @@ class DatasInvalidasError(HotelError):
         self.saida = saida
         super().__init__("As datas são inválidas: a saída deve ser maior que a entrada.")
 
-class ReservaNaoEncontrada(HotelError):
+class ReservaNaoEncontradaError(HotelError):
     """ Indica que não existe reserva"""
     def __init__(self, identificador):
         self.identificador = identificador
