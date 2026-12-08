@@ -1,113 +1,136 @@
 # Diagrama UML
 
+O diagrama apresenta as classes principais do sistema, seus atributos mais importantes e as relações entre elas.
+
 ```mermaid
 classDiagram
+    class Quarto {
+        <<abstract>>
+        -_numero
+        -_capacidade
+        -_diaria_base
+        -_status
+        +total_quartos$
+        +ocupado
+        +calcular_diaria(noites)*
+        +descrever_comodidades()*
+        +validar_numero(numero)$
+        +obter_total_quartos()$
+    }
 
-class Quarto{
-    <<abstract>>
-    +numero
-    +capacidade
-    +diaria_base
-    +tipo_quarto
-    +valor_diaria
-    +TAXA_SERVICO$
-    +total_quartos$
-    -__validar_valor(valor)
-    +obter_total_quartos()$
-    +validar_numero(numero)$
-    +calcular_diaria(noites)*
-    +descrever_comodidades()*
-    +descrever_quarto()
-    +__str__()
-}
+    class Standard {
+        -_tipo_cama
+        +calcular_diaria(noites)
+        +descrever_comodidades()
+    }
+    class Familia {
+        -_adicional_por_pessoa
+        +calcular_diaria(noites, pessoas)
+        +descrever_comodidades()
+    }
+    class Luxo {
+        -_adicional_luxo
+        +calcular_diaria(noites)
+        +descrever_comodidades()
+    }
+    class Suite {
+        -_sala_estar
+        +calcular_diaria(noites)
+        +descrever_comodidades()
+    }
+    class Cobertura {
+        -__taxa_fixa
+        +calcular_diaria(noites)
+        +descrever_comodidades()
+    }
 
-class ServicoExtra{
-    <<interface>>
-    +descricao()*
-    +calcular_custo()*
-}
+    class ServicoExtra {
+        <<interface>>
+        +descricao()*
+        +calcular_custo()*
+    }
+    class CafeDaManha
+    class Spa
+    class Lavanderia
 
-class Standard{
-    +tipo_cama
-}
+    class Hospede {
+        -_nome
+        -_documento
+        -_telefone
+        +de_linha(linha)$
+    }
 
-class Familia{
-    +adicional_por_pessoa
-    +valor_diaria
-}
+    class Reserva {
+        +identificador
+        +entrada
+        +saida
+        +quantidade_hospedes
+        +noites
+        +status
+        +calcular_noites(entrada, saida)$
+        +de_linha(linha, hospedes, quartos, servicos)$
+        +calcular_subtotal()
+    }
 
-class Luxo{
-    +_adicional_luxo
-}
+    class Hotel {
+        +TAXA_SERVICO$
+        +quartos
+        +hospedes
+        +reservas
+        +cadastrar_quarto()
+        +cadastrar_hospede()
+        +reservar()
+        +adicionar_servico_extra()
+        +fazer_checkout()
+        +cancelar_reserva()
+        +relatorio_ocupacao()
+        +salvar_dados()
+        +carregar_dados()
+    }
 
-class Suite{
-    +_sala_estar
-}
+    class HotelError {
+        <<exception>>
+    }
+    class PeriodoInvalidoError
+    class CapacidadeExcedidaError
+    class NumeroQuartoInvalidoError
+    class QuartoNaoEncontradoError
+    class QuartoOcupadoError
+    class DatasInvalidasError
+    class ReservaNaoEncontradaError
 
-class Cobertura{
-    -__taxa_fixa
-}
+    Quarto <|-- Standard
+    Quarto <|-- Familia
+    Quarto <|-- Luxo
+    Luxo <|-- Suite
+    Suite <|-- Cobertura
 
-class CafeDaManha
+    ServicoExtra <|.. CafeDaManha
+    ServicoExtra <|.. Spa
+    ServicoExtra <|.. Lavanderia
 
-class Spa
+    Hotel "1" o-- "*" Quarto : administra
+    Hotel "1" o-- "*" Hospede : cadastra
+    Hotel "1" o-- "*" Reserva : gerencia
+    Reserva "*" --> "1" Hospede : pertence a
+    Reserva "*" --> "1" Quarto : utiliza
+    Reserva "*" o-- "*" ServicoExtra : contrata
 
-class Lavanderia
+    Exception <|-- HotelError
+    HotelError <|-- PeriodoInvalidoError
+    HotelError <|-- CapacidadeExcedidaError
+    HotelError <|-- NumeroQuartoInvalidoError
+    HotelError <|-- QuartoNaoEncontradoError
+    HotelError <|-- QuartoOcupadoError
+    HotelError <|-- DatasInvalidasError
+    HotelError <|-- ReservaNaoEncontradaError
+```
 
-class Exception
+## Relações principais
 
-class HotelError{
-    <<exception>>
-}
-
-class PeriodoInvalidoError{
-    <<exception>>
-    +noites
-}
-
-class CapacidadeExcedidaError{
-    <<exception>>
-    +capacidade
-    +solicitado
-}
-
-class NumeroQuartoInvalidoError{
-    <<exception>>
-    +numero
-}
-
-class QuartoNaoEncontradoError{
-    <<exception>>
-    +numero
-}
-
-class Main{
-    <<module>>
-    +buscar_quarto(lista_quartos, numero)
-    +simular_estadia(lista_quartos)
-}
-
-Quarto <|-- Standard
-Quarto <|-- Familia
-Quarto <|-- Luxo
-Luxo <|-- Suite
-Suite <|-- Cobertura
-
-ServicoExtra <|.. CafeDaManha
-ServicoExtra <|.. Spa
-ServicoExtra <|.. Lavanderia
-
-Exception <|-- HotelError
-HotelError <|-- PeriodoInvalidoError
-HotelError <|-- CapacidadeExcedidaError
-HotelError <|-- NumeroQuartoInvalidoError
-HotelError <|-- QuartoNaoEncontradoError
-
-Standard ..> PeriodoInvalidoError : raises
-Familia ..> PeriodoInvalidoError : raises
-Luxo ..> PeriodoInvalidoError : raises
-
-Main ..> PeriodoInvalidoError : raises
-Main ..> CapacidadeExcedidaError : raises
-Main ..> NumeroQuartoInvalidoError : raises
-Main ..> QuartoNaoEncontradoError : raises
+- `Standard`, `Familia` e `Luxo` herdam de `Quarto`.
+- `Suite` herda de `Luxo`, e `Cobertura` herda de `Suite`.
+- `CafeDaManha`, `Spa` e `Lavanderia` implementam `ServicoExtra`.
+- `Hotel` gerencia os quartos, hóspedes e reservas.
+- Cada `Reserva` está relacionada a um hóspede e a um quarto, podendo incluir serviços extras.
+- As exceções específicas herdam de `HotelError`.
