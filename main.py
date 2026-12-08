@@ -40,7 +40,7 @@ def ler_data(mensagem):
             except ValueError:
                 continue
             
-            print("Data inválida. Use o formato DD-MM-AAAA ou DD/MM/AAAA")
+        print("Data inválida. Use o formato DD-MM-AAAA ou DD/MM/AAAA")
 
 
 def cadastrar_quarto(hotel):
