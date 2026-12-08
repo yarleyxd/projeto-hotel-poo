@@ -5,6 +5,7 @@ from erros import (
     QuartoNaoEncontradoError,
     QuartoOcupadoError,
     ReservaNaoEncontradaError,
+    DatasInvalidasError
 )
 from modelos.cafe_da_manha import CafeDaManha
 from modelos.cobertura import Cobertura
@@ -167,6 +168,9 @@ class Hotel:
         return [quarto for quarto in self.quartos if quarto.status == "livre"]
 
     def reservar(self, documento_hospede, numero_quarto, entrada, saida, quantidade_hospedes):
+        if saida <= entrada:
+            raise DatasInvalidasError(entrada, saida)
+
         hospede = self.buscar_hospede(documento_hospede)
         quarto = self.buscar_quarto(numero_quarto)
         if quarto.status != "livre":

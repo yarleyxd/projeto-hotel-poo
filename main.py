@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from erros import (
     HotelError,
@@ -29,12 +29,18 @@ def ler_inteiro(mensagem, minimo=None):
 
 
 def ler_data(mensagem):
+    formatos = ("%d-%m-%Y", "%d/%m/%Y", "%d-%m-%y", "%d/%m/%y")
+
     while True:
         texto = input(mensagem).strip()
-        try:
-            return date.fromisoformat(texto)
-        except ValueError:
-            print("Data inválida. Use o formato AAAA-MM-DD.")
+        
+        for formato in formatos:
+            try:
+                return datetime.strptime(texto, formato).date()
+            except ValueError:
+                continue
+            
+            print("Data inválida. Use o formato DD-MM-AAAA ou DD/MM/AAAA")
 
 
 def cadastrar_quarto(hotel):
@@ -88,8 +94,8 @@ def listar_quartos_livres(hotel):
 def reservar_quarto(hotel):
     documento = input("Documento do hóspede: ").strip()
     numero = ler_inteiro("Número do quarto: ", 1)
-    entrada = ler_data("Data de entrada (AAAA-MM-DD): ")
-    saida = ler_data("Data de saída (AAAA-MM-DD): ")
+    entrada = ler_data("Data de entrada (DD-MM-AAAA ou DD/MM/AAAA): ")
+    saida = ler_data("Data de saída (DD-MM-AAAA ou DD/MM/AAAA): ")
     quantidade = ler_inteiro("Quantidade de hóspedes: ", 1)
     reserva = hotel.reservar(documento, numero, entrada, saida, quantidade)
     print(f"Reserva realizada: {reserva}")
